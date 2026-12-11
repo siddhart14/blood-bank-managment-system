@@ -1,0 +1,26 @@
+<form method="POST">
+{% csrf_token %}
+
+<input type="text" name="name" value="{{ donor.name }}">
+<input type="text" name="phone" value="{{ donor.phone }}">
+<input type="text" name="city" value="{{ donor.city }}">
+
+<select name="blood_group">
+
+<option value="A+" {% if donor.blood_group == "A+" %}selected{% endif %}>A+</option>
+<option value="A-" {% if donor.blood_group == "A-" %}selected{% endif %}>A-</option>
+
+<option value="B+" {% if donor.blood_group == "B+" %}selected{% endif %}>B+</option>
+<option value="B-" {% if donor.blood_group == "B-" %}selected{% endif %}>B-</option>
+
+<option value="AB+" {% if donor.blood_group == "AB+" %}selected{% endif %}>AB+</option>
+<option value="AB-" {% if donor.blood_group == "AB-" %}selected{% endif %}>AB-</option>
+
+<option value="O+" {% if donor.blood_group == "O+" %}selected{% endif %}>O+</option>
+<option value="O-" {% if donor.blood_group == "O-" %}selected{% endif %}>O-</option>
+
+</select>
+
+<button type="submit">Update Donor</button>
+
+</form>

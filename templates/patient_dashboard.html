@@ -1,0 +1,360 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Dashboard - LifeServe Blood Bank</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/patient_dashboard.css' %}">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fas fa-tint"></i>
+                    <span>LifeServe Blood Bank</span>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" data-page="dashboard">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" class="nav-item" data-page="requests">
+                    <i class="fas fa-file-medical"></i>
+                    <span>My Requests</span>
+                </a>
+                <a href="#" class="nav-item" data-page="profile">
+                    <i class="fas fa-user"></i>
+                    <span>Profile</span>
+                </a>
+                <a href="#" class="nav-item" data-page="password">
+                    <i class="fas fa-lock"></i>
+                    <span>Change Password</span>
+                </a>
+                <a href="#" class="nav-item" data-page="logout">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Navbar -->
+            <header class="top-navbar">
+                <div class="navbar-left">
+                    <button class="menu-toggle" id="menuToggle">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h1>Patient Dashboard</h1>
+                </div>
+                <div class="navbar-right">
+                    <div class="notifications" style="position: relative;">
+                        <div id="notifBtn" style="cursor: pointer;">
+                            <i class="fas fa-bell"></i>
+                            <span class="notification-badge" id="notifCount" style="display: none;">0</span>
+                        </div>
+                        
+                        <!-- Dropdown -->
+                        <div id="notifDropdown" style="display:none; position:absolute; right:0; top:40px; width:300px; background: rgba(30, 30, 47, 0.95); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); z-index:9999; overflow: hidden; color: white;">
+                            <div style="padding: 12px; border-bottom: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.05); display: flex; justify-content: space-between; align-items: center;">
+                                <h4 style="margin: 0; font-size: 14px;">Notifications</h4>
+                                <span style="font-size: 11px; color: #ff4757; cursor: pointer; font-weight: 500;" onclick="markAllRead(event)">Mark all as read</span>
+                            </div>
+                            <div id="notifList" style="max-height: 350px; overflow-y: auto;">
+                                 <!-- Load dynamically -->
+                                 <div style="padding: 20px; text-align: center; color: rgba(255,255,255,0.5); font-size: 13px;">No new notifications</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="user-info">
+                        <span>Welcome back, {{ patient.name }} ({{ patient.blood_group }})</span>
+                        <div class="avatar">
+                            <i class="fas fa-user-circle"></i>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Dashboard Content -->
+            <div class="dashboard-content">
+                <!-- Stats Cards -->
+                <section class="stats-grid" id="statsGrid">
+                    <div class="stat-card" data-stat="total_requests">
+                        <div class="stat-icon">
+                            <i class="fas fa-file-medical-alt"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number" id="totalRequests">{{ total_requests }}</div>
+                            <div class="stat-label">Total Requests</div>
+                        </div>
+                    </div>
+                    <div class="stat-card pending" data-stat="pending_requests">
+                        <div class="stat-icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number" id="pendingRequests">{{ pending_requests }}</div>
+                            <div class="stat-label">Pending Requests</div>
+                        </div>
+                    </div>
+                    <div class="stat-card accepted" data-stat="accepted_requests">
+                        <div class="stat-icon">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number" id="acceptedRequests">{{ accepted_requests }}</div>
+                            <div class="stat-label">Accepted Requests</div>
+                        </div>
+                    </div>
+                    <div class="stat-card points" data-stat="reward_points">
+                        <div class="stat-icon">
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number" id="rewardPoints">{{ reward_points }}</div>
+                            <div class="stat-label">Reward Points</div>
+                        </div>
+                    </div>
+                    <div class="stat-card next-eligible" data-stat="next_eligible">
+                        <div class="stat-icon">
+                            <i class="fas fa-calendar-alt"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number" id="nextEligible" style="font-size: 1.2rem;">{{ next_eligible|date:"M d, Y" }}</div>
+                            <div class="stat-label">Next Eligible Date</div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Quick Actions -->
+                <section class="quick-actions">
+                    <h2>Quick Actions</h2>
+                    <div class="actions-grid">
+                        <button class="action-btn primary" onclick="showRequestForm()">
+                            <i class="fas fa-plus-circle"></i>
+                            Request Blood
+                        </button>
+                        <button class="action-btn emergency">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            Emergency Request
+                        </button>
+                        <button class="action-btn secondary" onclick="showBloodAvailability()">
+                            <i class="fas fa-vials"></i>
+                            View Blood Availability
+                        </button>
+                        <button class="action-btn secondary">
+                            <i class="fas fa-phone"></i>
+                            Contact Hospital
+                        </button>
+                    </div>
+                </section>
+
+                <!-- Blood Request Form -->
+<section class="request-form" id="requestForm" style="display: none;">
+    <h2 class="section-title">
+        <i class="fas fa-file-medical"></i>
+        Quick Blood Request
+    </h2>
+
+    <form id="bloodRequestForm" method="POST" action="{% url 'submit_request' %}">
+        {% csrf_token %}
+
+        <div class="form-grid">
+
+            <div class="form-group">
+                <i class="fas fa-tint form-icon"></i>
+                <label>Blood Group</label>
+                <select name="blood_group" class="form-input" required>
+                    <option value="">Select Blood Group</option>
+                    <option value="A+">A+</option>
+                    <option value="A-">A-</option>
+                    <option value="B+">B+</option>
+                    <option value="B-">B-</option>
+                    <option value="O+">O+</option>
+                    <option value="O-">O-</option>
+                    <option value="AB+">AB+</option>
+                    <option value="AB-">AB-</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <i class="fas fa-users form-icon"></i>
+                <label>Units Required</label>
+                <input type="number" name="units" class="form-input" min="1" max="10" required>
+            </div>
+
+            <div class="form-group">
+                <i class="fas fa-map-marker-alt form-icon"></i>
+                <label>City</label>
+                <input type="text" name="city" class="form-input" required>
+            </div>
+
+            <div class="form-group">
+                <i class="fas fa-phone form-icon"></i>
+                <label>Contact Number</label>
+                <input type="tel" name="phone" class="form-input" required>
+            </div>
+
+            <div class="form-group">
+                <i class="fas fa-clock form-icon"></i>
+                <label>Required Date</label>
+                <input type="date" name="required_date" class="form-input" required>
+            </div>
+
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn-primary">Submit Request</button>
+            <button type="button" class="btn-secondary" onclick="hideRequestForm()">Cancel</button>
+        </div>
+    </form>
+</section>
+
+                <!-- Recent Requests -->
+                <section class="recent-requests">
+                    <h2>Recent Requests</h2>
+                    <div class="requests-list" id="requestsList">
+                        <div class="loading">Loading requests...</div>
+                    </div>
+                </section>
+
+
+                <!-- My Requests Section -->
+<section class="my-requests" id="myRequestsSection" style="display: none;">
+    <h2 class="section-title">My Blood Requests</h2>
+
+    <div class="table-container">
+        <table class="requests-table">
+            <thead>
+                <tr>
+                    <th>Blood Group</th>
+                    <th>Units</th>
+                    <th>City</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody id="myRequestsTable"></tbody>
+        </table>
+    </div>
+</section>
+
+        <!-- My profile Section -->
+<section id="profileSection" class="profile-section" style="display:none;">
+    <h2 class="section-title">My Profile</h2>
+
+    <div class="profile-wrapper">
+        <div class="profile-card">
+            
+            <div class="profile-header">
+                <i class="fas fa-user-circle profile-avatar"></i>
+                <button class="edit-btn" onclick="toggleEditProfile()">
+                    <i class="fas fa-edit"></i> Edit
+                </button>
+            </div>
+
+            <div id="profileView" class="profile-info">
+                <div><strong>Name:</strong> <span id="profileName"></span></div>
+                <div><strong>Email:</strong> <span id="profileEmail"></span></div>
+                <div><strong>Blood Group:</strong> <span id="profileBlood"></span></div>
+                <div><strong>City:</strong> <span id="profileCity"></span></div>
+                <div><strong>Phone:</strong> <span id="profilePhone"></span></div>
+            </div>
+
+            <form id="profileEditForm" class="profile-form" style="display:none;">
+                <input type="text" id="editName" placeholder="Name">
+                <input type="email" id="editEmail" placeholder="Email">
+                <input type="text" id="editBlood" placeholder="Blood Group">
+                <input type="text" id="editCity" placeholder="City">
+                <input type="text" id="editPhone" placeholder="Phone">
+
+                <div class="form-actions">
+                    <button type="submit" class="save-btn">Save</button>
+                    <button type="button" class="cancel-btn" onclick="toggleEditProfile()">Cancel</button>
+                </div>
+            </form>
+
+        </div>
+    </div>
+</section>
+
+ <!-- change password -->
+<section id="password" class="cp-section" style="display: none;">
+    
+    <div class="cp-container">
+        <div class="cp-card">
+
+            <h2 class="cp-title">🔒 Change Password</h2>
+            <p class="cp-subtitle">Keep your account secure</p>
+
+            <form id="changePasswordForm" method="POST" class="cp-form">
+
+                <div class="cp-group">
+                    <label>Current Password</label>
+                    <div class="cp-input-wrapper">
+                        <input type="password" id="current_password" class="cp-input" required>
+                        <i class="fas fa-eye toggle-password" onclick="togglePassword('current_password', this)"></i>
+                    </div>
+                </div>
+
+                <div class="cp-group">
+                    <label>New Password</label>
+                    <div class="cp-input-wrapper">
+                        <input type="password" id="new_password" class="cp-input" required>
+                        <i class="fas fa-eye toggle-password" onclick="togglePassword('new_password', this)"></i>
+                    </div>
+                </div>
+
+                <div class="cp-group">
+                    <label>Confirm Password</label>
+                    <div class="cp-input-wrapper">
+                        <input type="password" id="confirm_password" class="cp-input" required>
+                        <i class="fas fa-eye toggle-password" onclick="togglePassword('confirm_password', this)"></i>
+                    </div>
+                </div>
+
+                <button type="submit" class="cp-btn">
+                    Update Password
+                </button>
+
+            </form>
+
+            <p id="passwordMessage" class="cp-message"></p>
+
+        </div>
+    </div>
+
+</section>
+                <!-- Blood Availability -->
+                <section class="blood-availability" id="bloodAvailability" style="display: none;">
+                    <h2>Blood Availability</h2>
+                    <div class="blood-stocks" id="bloodStocks">
+                        <div class="loading">Loading stock data...</div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Notification Toast -->
+    <div class="toast" id="toast">
+        <i class="fas fa-check-circle"></i>
+        <span id="toastMessage"></span>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner"></div>
+    </div>
+
+    <script src="{% static 'js/patient_dashboard.js' %}"></script> 
+</body>
+</html>

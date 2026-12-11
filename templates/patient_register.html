@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Patient Registration</title>
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+       * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Poppins', sans-serif;
+}
+
+body {
+    min-height: 100vh; /* FIX: better than height */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(135deg, #1d3557, #457b9d);
+    padding: 20px; /* mobile spacing */
+}
+
+/* CARD IMPROVED */
+.card {
+    width: 100%;
+    max-width: 420px;
+    padding: 25px;
+    border-radius: 15px;
+    backdrop-filter: blur(10px);
+}
+
+/* TITLE */
+.card h2 {
+    text-align: center;
+    margin-bottom: 25px;
+    color: white;
+}
+
+/* INPUT BOX */
+.input-box {
+    position: relative;
+    margin-bottom: 18px;
+}
+
+/* INPUTS */
+.input-box input,
+.input-box select,
+.input-box textarea {
+    width: 100%;
+    padding: 13px 15px;
+    border: none;
+    border-radius: 12px;
+    outline: none;
+    background: rgba(0, 0, 0, 0.4);
+    color: white;
+    font-size: 14px;
+}
+
+/* PLACEHOLDER */
+.input-box input::placeholder,
+.input-box textarea::placeholder {
+    color: #eee;
+}
+
+/* SELECT */
+.input-box select option {
+    background: white;
+    color: black;
+}
+
+/* FOCUS EFFECT */
+.input-box input:focus,
+.input-box select:focus,
+.input-box textarea:focus {
+    background: rgba(255,255,255,0.25);
+}
+
+/* 🔥 PASSWORD ICON FIX */
+.password-box input {
+    padding-right: 45px;
+}
+
+.eye {
+    position: absolute;
+    right: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    cursor: pointer;
+    color: #fff;
+    font-size: 16px;
+}
+
+/* BUTTON */
+.btn {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 50px;
+    background: white;
+    color: #1d3557;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+
+.btn:hover {
+    background: #dceeff;
+    transform: scale(1.05);
+}
+
+/* BACK LINK */
+.back {
+    text-align: center;
+    margin-top: 15px;
+}
+
+.back a {
+    color: white;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+/* ALERT */
+.alert {
+    background: #ffd166;
+    color: #333;
+    padding: 10px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    font-weight: 600;
+    text-align: center;
+}
+    </style>
+</head>
+
+<body>
+
+<div class="card">
+    <h2>🏥 Patient Registration</h2>
+
+    {% if messages %}
+    {% for message in messages %}
+        <div class="alert">
+            {{ message }}
+        </div>
+    {% endfor %}
+    {% endif %}
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <div class="input-box">
+            <input type="text" name="name" placeholder="Full Name" required>
+        </div>
+
+        <div class="input-box">
+            <input type="email" name="email" placeholder="Email Address" required>
+        </div>
+
+        <div class="input-box">
+            <input type="text" name="city" placeholder="City" required>
+        </div>
+
+        <div class="input-box">
+            <input type="number" name="age" placeholder="Age" min="1" required>
+        </div>
+
+        <div class="input-box">
+            <input type="text" name="phone" placeholder="Phone Number" required>
+        </div>
+
+        <div class="input-box">
+            <select name="blood_group" required>
+                <option value="">Required Blood Group</option>
+                <option>A+</option>
+                <option>B+</option>
+                <option>O+</option>
+                <option>AB+</option>
+                <option>A-</option>
+                <option>B-</option>
+                <option>O-</option>
+                <option>AB-</option>
+            </select>
+        </div>
+
+        <div class="input-box">
+            <textarea name="address" placeholder="Hospital Address / Location"></textarea>
+        </div>
+        
+<div class="input-box password-box">
+            <input type="password" id="password" name="password" placeholder="Create Password" required>
+            <span class="eye" onclick="togglePassword()">👁</span>
+        </div>
+
+        <div class="input-box">
+            <input type="password" id="confirm_password" name="confirm_password" placeholder="Confirm Password" required>
+        </div>
+
+        <button type="submit" class="btn">
+            Register Now
+        </button>
+    </form>
+
+    <div class="back">
+        <a href="/">← Back to Home</a>
+    </div>
+</div>
+
+<script>
+function togglePassword() {
+    var x = document.getElementById("password");
+    x.type = (x.type === "password") ? "text" : "password";
+}
+</script>
+
+<script>
+document.querySelector("form").addEventListener("submit", function(e){
+
+let pass = document.getElementById("password").value;
+let confirm = document.getElementById("confirm_password").value;
+
+if(pass.length < 6){
+alert("Password must be at least 6 characters");
+e.preventDefault();
+}
+
+if(pass !== confirm){
+alert("Passwords do not match");
+e.preventDefault();
+}
+
+});
+</script>
+
+</body>
+</html>

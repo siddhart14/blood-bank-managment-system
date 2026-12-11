@@ -1,0 +1,83 @@
+{% extends 'donor_base.html' %}
+{% load static %}
+
+{% block title %}Dashboard - Donor Portal{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <!-- Welcome Section -->
+    <div class="welcome-card reveal">
+        <div>
+            <h1>Welcome back, {{ request.user.first_name }} ❤️</h1>
+            <p>Here is your donation activity summary.</p>
+        </div>
+        <a href="{% url 'donor_requests' %}" class="btn btn-primary">View Blood Requests</a>
+    </div>
+
+    <!-- Stats Grid -->
+    <div class="stats-grid">
+        <div class="stat-card reveal">
+            <div class="icon-box blue">
+                <i class="fa-solid fa-file-contract"></i>
+            </div>
+            <div class="stat-info">
+                <h3 id="totalRequests">{{ total_requests }}</h3>
+                <p>Total Requests</p>
+            </div>
+        </div>
+
+        <div class="stat-card reveal">
+            <div class="icon-box green">
+                <i class="fa-solid fa-check-circle"></i>
+            </div>
+            <div class="stat-info">
+                <h3 id="acceptedRequests">{{ accepted_requests }}</h3>
+                <p>Requests Accepted</p>
+            </div>
+        </div>
+
+        <div class="stat-card reveal">
+            <div class="icon-box red">
+                <i class="fa-solid fa-droplet"></i>
+            </div>
+            <div class="stat-info">
+                <h3 id="myBloodGroup">{{ donor.blood_group }}</h3>
+                <p>Your Blood Group</p>
+            </div>
+        </div>
+
+        <div class="stat-card reveal">
+            <div class="icon-box purple">
+                <i class="fa-solid fa-calendar-check"></i>
+            </div>
+            <div class="stat-info">
+                <h3 id="lastDonation">{% if donor.last_donation %}{{ donor.last_donation|date:"M d, Y" }}{% else %}N/A{% endif %}</h3>
+                <p>Last Donation</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="requests-section reveal">
+
+        <!-- Recent Activity / Quick Actions -->
+        <div class="quick-actions reveal">
+            <h3>Quick Actions</h3>
+            <div class="action-grid">
+                <a href="{% url 'donor_request_blood' %}" class="action-card"
+                    style="background: rgba(255, 65, 108, 0.1); border-color: #ff416c;">
+                    <i class="fa-solid fa-droplet" style="color: #ff416c;"></i>
+                    <span style="color: #ff416c; font-weight: bold;">Request Blood (High Priority)</span>
+                </a>
+                <a href="{% url 'donor_profile' %}" class="action-card">
+                    <i class="fa-solid fa-pen-to-square"></i>
+                    <span>Update Profile</span>
+                </a>
+                <a href="{% url 'donor_change_password' %}" class="action-card">
+                    <i class="fa-solid fa-key"></i>
+                    <span>Change Password</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

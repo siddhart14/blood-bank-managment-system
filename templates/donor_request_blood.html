@@ -1,0 +1,71 @@
+{% extends 'donor_base.html' %}
+{% load static %}
+
+{% block title %}Request Blood - Donor Portal{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="welcome-card reveal">
+        <div>
+            <h2>Request Blood (High Priority)</h2>
+            <p>As a registered donor, when you find yourself in need of blood, your request will automatically be mapped with the highest priority.</p>
+        </div>
+        <a href="{% url 'donor_dashboard' %}" class="btn" style="background: rgba(255,255,255,0.2); color: white; border-radius: 20px; padding: 10px 20px; text-decoration: none;">Back to Dashboard</a>
+    </div>
+
+    <div class="cp-container" style="max-width: 800px; margin: 20px auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05);">
+        <form method="POST" action="{% url 'donor_request_blood' %}">
+            {% csrf_token %}
+            
+            <div style="margin-bottom: 15px;">
+                <label style="font-weight: 500; display: block; margin-bottom: 8px; color:#333;">Blood Group Required *</label>
+                <select name="blood_group" required style="width: 100%; box-sizing: border-box; padding: 12px; border: 1px solid #ddd; border-radius: 8px; outline: none; font-family: inherit; background: white;">
+                    <option value="">Select Blood Group</option>
+                    <option value="A+" {% if donor.blood_group == 'A+' %}selected{% endif %}>A+</option>
+                    <option value="A-" {% if donor.blood_group == 'A-' %}selected{% endif %}>A-</option>
+                    <option value="B+" {% if donor.blood_group == 'B+' %}selected{% endif %}>B+</option>
+                    <option value="B-" {% if donor.blood_group == 'B-' %}selected{% endif %}>B-</option>
+                    <option value="O+" {% if donor.blood_group == 'O+' %}selected{% endif %}>O+</option>
+                    <option value="O-" {% if donor.blood_group == 'O-' %}selected{% endif %}>O-</option>
+                    <option value="AB+" {% if donor.blood_group == 'AB+' %}selected{% endif %}>AB+</option>
+                    <option value="AB-" {% if donor.blood_group == 'AB-' %}selected{% endif %}>AB-</option>
+                </select>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <div style="margin-bottom: 15px;">
+                    <label style="font-weight: 500; display: block; margin-bottom: 8px; color:#333;">Units Required *</label>
+                    <input type="number" name="units_required" required min="1" max="10" style="width: 100%; box-sizing: border-box; padding: 12px; border: 1px solid #ddd; border-radius: 8px; outline: none;">
+                </div>
+                
+                <div style="margin-bottom: 15px;">
+                    <label style="font-weight: 500; display: block; margin-bottom: 8px; color:#333;">Delivery Date *</label>
+                    <input type="date" name="delivery_date" required style="width: 100%; box-sizing: border-box; padding: 12px; border: 1px solid #ddd; border-radius: 8px; outline: none;">
+                </div>
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <label style="font-weight: 500; display: block; margin-bottom: 8px; color:#333;">Hospital Name</label>
+                <input type="text" name="hospital_name" placeholder="e.g. City General Hospital" style="width: 100%; box-sizing: border-box; padding: 12px; border: 1px solid #ddd; border-radius: 8px; outline: none;">
+            </div>
+
+            <div style="margin-bottom: 20px;">
+                <label style="font-weight: 500; display: block; margin-bottom: 8px; color:#333;">Additional Notes</label>
+                <textarea name="notes" rows="4" placeholder="Any specific requirements or instructions..." style="width: 100%; box-sizing: border-box; padding: 12px; border: 1px solid #ddd; border-radius: 8px; outline: none; font-family: inherit;"></textarea>
+            </div>
+
+            <!-- Auto filled visible hints -->
+            <div style="margin-bottom: 20px; padding: 15px; background: rgba(255, 65, 108, 0.05); border-left: 4px solid #ff416c; border-radius: 4px;">
+                <p style="margin: 0; font-size: 14px; color: #555;">
+                    <i class="fa-solid fa-circle-info" style="color: #ff416c; margin-right: 5px;"></i>
+                    <strong>Profile Auto-fill:</strong> Your City (<strong>{{ donor.city }}</strong>) and Contact Number will be automatically attached to this request from your profile.
+                </p>
+            </div>
+
+            <button type="submit" class="btn-primary" style="width: 100%;">
+                Submit High Priority Request <i class="fa-solid fa-paper-plane" style="margin-left: 8px;"></i>
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

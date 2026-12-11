@@ -1,0 +1,74 @@
+{% extends 'donor_base.html' %}
+{% load static %}
+
+{% block title %}Blood Requests - Donor Portal{% endblock %}
+
+{% block content %}
+<div class="requests-container">
+    <div class="header-actions">
+        <h2>Available Requests</h2>
+    </div>
+
+    <div class="requests-grid">
+        {% for request in requests %}
+        <div class="request-card reveal" data-blood="{{ request.blood_group }}" {% if request.priority == 'High' %}style="border: 2px solid #ff416c; box-shadow: 0 4px 15px rgba(255, 65, 108, 0.2);"{% endif %}>
+            <div class="card-header">
+                <div class="blood-badge {{ request.blood_group|lower }}">
+                    {{ request.blood_group }}
+                </div>
+                {% if request.priority == 'High' %}
+                <span style="background: #ff416c; color: white; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: bold; animation: pulseEffect 1.5s infinite; margin-left: auto; margin-right: 10px;">
+                    <i class="fa-solid fa-triangle-exclamation"></i> URGENT
+                </span>
+                <style>
+                    @keyframes pulseEffect {
+                        0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 65, 108, 0.7); }
+                        70% { transform: scale(1.05); box-shadow: 0 0 0 6px rgba(255, 65, 108, 0); }
+                        100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 65, 108, 0); }
+                    }
+                </style>
+                {% endif %}
+                <span class="status-badge {{ request.status|lower }}">
+                    {{ request.get_status_display }}
+                </span>
+            </div>
+            <div class="card-body">
+                <h3>{{ request.patient_name }}</h3>
+                <p class="location"><i class="fa-solid fa-location-dot"></i> {{ request.city }}</p>
+                <div class="details-grid">
+                    <div class="detail-item">
+                        <span>Units</span>
+                        <strong>{{ request.units_required }}</strong>
+                    </div>
+                    <div class="detail-item">
+                        <span>Required By</span>
+                        <strong>{{ request.required_date|date:"M d, Y" }}</strong>
+                    </div>
+                </div>
+                <div class="contact-info">
+                    <i class="fa-solid fa-phone"></i> {{ request.contact_number }}
+                </div>
+            </div>
+            <div class="card-footer">
+                {% if request.status == 'Pending' %}
+                <form method="POST" action="{% url 'accept_request' request.id %}" style="display:inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-success" onclick="return confirm('Are you sure you want to accept this request?')">
+                        <i class="fa-solid fa-hand-holding-heart"></i> Accept
+                    </button>
+                </form>
+                {% else %}
+                <button class="btn btn-disabled" disabled>Completed</button>
+                {% endif %}
+            </div>
+        </div>
+        {% empty %}
+        <div class="no-requests">
+            <i class="fa-solid fa-inbox"></i>
+            <h3>No Requests Found</h3>
+            <p>Check back later for new requests.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
